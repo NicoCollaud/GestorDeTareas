@@ -1,43 +1,46 @@
 package app.todo.taskmanagement.service;
 
 import app.todo.taskmanagement.domain.Task;
+import app.todo.taskmanagement.domain.Person;
 import app.todo.taskmanagement.domain.TaskRepository;
-import org.jspecify.annotations.Nullable;
+import app.todo.taskmanagement.domain.PersonRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
-@Transactional(propagation = Propagation.REQUIRES_NEW)
 public class TaskService {
-
+    
     private final TaskRepository taskRepository;
-
-    private final Clock clock;
-
-    TaskService(TaskRepository taskRepository, Clock clock) {
+    private final PersonRepository personRepository;
+    
+    public TaskService(TaskRepository taskRepository, PersonRepository personRepository) {
         this.taskRepository = taskRepository;
-        this.clock = clock;
+        this.personRepository = personRepository;
     }
-
-    public void createTask(String description, @Nullable LocalDate dueDate) {
-        if ("fail".equals(description)) {
-            throw new RuntimeException("This is for testing the error handler");
-        }
-        var task = new Task();
-        task.setDescription(description);
-        task.setCreationDate(clock.instant());
-        task.setDueDate(dueDate);
-        taskRepository.saveAndFlush(task);
+    
+    public Page<Task> list(Pageable pageable) {
+        return taskRepository.findAll(pageable);
     }
+    
+    public void createTask(String description, LocalDate dueDate, Person assignedPerson) {
+    Task task = new Task();
+    task.setDescription(description);
+    task.setDueDate(dueDate);
+    task.setAssignedPerson(assignedPerson);
+    task.setCreationDate(Instant.now());
+    taskRepository.save(task);
+}
 
-    public List<Task> list(Pageable pageable) {
-        return taskRepository.findAllBy(pageable).toList();
+    
+    public Task updateTask(Task task) {
+        return taskRepository.save(task);
     }
-
+    
+    public void deleteTask(Long taskId) {
+        taskRepository.deleteById(taskId);
+    }
 }

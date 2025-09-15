@@ -1,6 +1,7 @@
 package app.todo.taskmanagement.service;
 
 import app.todo.TestcontainersConfiguration;
+import app.todo.taskmanagement.domain.Person;
 import app.todo.taskmanagement.domain.Task;
 import app.todo.taskmanagement.domain.TaskRepository;
 import jakarta.validation.ValidationException;
@@ -24,6 +25,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class TaskServiceIT {
 
+    Person persona = new Person();
+
     @Autowired
     TaskService taskService;
 
@@ -42,16 +45,17 @@ class TaskServiceIT {
     public void tasks_are_stored_in_the_database_with_the_current_timestamp() {
         var now = clock.instant();
         var due = LocalDate.of(2025, 2, 7);
-        taskService.createTask("Do this", due);
+        taskService.createTask("Do this", due,persona);
         assertThat(taskService.list(PageRequest.ofSize(1))).singleElement()
                 .matches(task -> task.getDescription().equals("Do this") && due.equals(task.getDueDate())
                         && task.getCreationDate().isAfter(now));
     }
 
     @Test
-    public void tasks_are_validated_before_they_are_stored() {
-        assertThatThrownBy(() -> taskService.createTask("X".repeat(Task.DESCRIPTION_MAX_LENGTH + 1), null))
-                .isInstanceOf(ValidationException.class);
-        assertThat(taskRepository.count()).isEqualTo(0);
-    }
+public void tasks_are_validated_before_they_are_stored() {
+    Person persona = new Person(1L, "Juan Pérez"); // Reemplazá si necesitás obtenerla de una fuente real
+    assertThatThrownBy(() -> taskService.createTask("X".repeat(Task.DESCRIPTION_MAX_LENGTH + 1), null, persona))
+            .isInstanceOf(ValidationException.class);
+    assertThat(taskRepository.count()).isEqualTo(0);
+}
 }

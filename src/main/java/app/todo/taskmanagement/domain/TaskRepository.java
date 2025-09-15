@@ -9,4 +9,5 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
 
     // If you don't need a total row count, Slice is better than Page.
     Slice<Task> findAllBy(Pageable pageable);
+
 }
